@@ -14,7 +14,7 @@ export interface Institution {
   type?: string
   capacity?: number
   phone?: string
-  defaultProgram?: 'p30' | 'p50'
+  defaultProgram?: 'p10' | 'p30' | 'p50'
   slot?: string
 }
 

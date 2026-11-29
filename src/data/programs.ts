@@ -45,7 +45,7 @@ export interface Stage {
 export interface Program {
   id: string
   name: string
-  minutes: 30 | 50
+  minutes: 10 | 30 | 50
   tagline: string
   description: string
   stages: Stage[]
@@ -53,6 +53,8 @@ export interface Program {
   safetyGuide: { title: string; detail: string }[]
   /** false면 영상이 아직 없어 시작할 수 없습니다 (화면에는 준비 중으로 나옵니다) */
   ready?: boolean
+  /** 시험 삼아 먼저 써 보는 판. 화면에 Pilot 표시가 붙습니다 */
+  pilot?: boolean
 }
 
 const m = (name: string, min: number, cue: string): Move => ({ name, durationSec: Math.round(min * 60), cue })
@@ -545,6 +547,149 @@ export function phaseAt(move: Move, secIntoMove: number) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* 10분 프로그램(Pilot)의 동작. 한 편짜리 영상(9분 53초, 2026-11-29에 받음)을 */
+/* 화면의 동작 표시가 바뀌는 지점에서 7개로 잘랐습니다. 제자리 걷기 5세트와   */
+/* 앉았다 일어나기 3세트가 번갈아 나옵니다. 세트 시각은 화면의 숫자가 줄기    */
+/* 시작하는 지점입니다.                                                  */
+/* ------------------------------------------------------------------ */
+
+const p10Moves: Move[] = [
+  {
+    name: '제자리 걷기 1·2세트',
+    durationSec: 104,
+    cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
+    detail: {
+      area: '전신',
+      focus: '다리 · 전신',
+      posture: '앉아서',
+      dose: '2세트 × 30초',
+      perSet: '30초',
+      coach: '',
+      setup: '의자에 앉아 허리를 곧게 폅니다',
+      guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }, { head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
+      timeline: [{ startAt: 27 }, { restAt: 57, startAt: 71 }],
+      cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
+      video: '/videos/p10/walk-1.mp4',
+      poster: '/videos/p10/posters/walk-1.jpg',
+    },
+  },
+  {
+    name: '앉았다 일어나기 1세트',
+    durationSec: 142,
+    cue: '무릎을 짚고 일어났다가 천천히 앉아요',
+    detail: {
+      area: '하체',
+      focus: '허벅지 · 엉덩이',
+      posture: '의자에서',
+      dose: '10회',
+      perSet: '10회',
+      coach: '',
+      setup: '발바닥 전체가 바닥에 닿게 앉습니다',
+      guides: [{ head: '이렇게 하세요', tip: '무릎을 짚고 일어났다가 천천히 앉아요' }],
+      timeline: [{ startAt: 60 }],
+      cues: ['무릎을 짚고 일어났다가 천천히 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
+      video: '/videos/p10/stand-1.mp4',
+      poster: '/videos/p10/posters/stand-1.jpg',
+    },
+  },
+  {
+    name: '제자리 걷기 3세트',
+    durationSec: 39,
+    cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
+    detail: {
+      area: '전신',
+      focus: '다리 · 전신',
+      posture: '앉아서',
+      dose: '30초',
+      perSet: '30초',
+      coach: '',
+      setup: '의자에 앉아 허리를 곧게 폅니다',
+      guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
+      timeline: [{ startAt: 8 }],
+      cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
+      video: '/videos/p10/walk-2.mp4',
+      poster: '/videos/p10/posters/walk-2.jpg',
+    },
+  },
+  {
+    name: '앉았다 일어나기 2세트',
+    durationSec: 107,
+    cue: '가슴 앞에 손을 X자로 모으고 일어났다 앉아요',
+    detail: {
+      area: '하체',
+      focus: '허벅지 · 엉덩이',
+      posture: '의자에서',
+      dose: '10회',
+      perSet: '10회',
+      coach: '',
+      setup: '발바닥 전체가 바닥에 닿게 앉습니다',
+      guides: [{ head: '이렇게 하세요', tip: '가슴 앞에 손을 X자로 모으고 일어났다 앉아요' }],
+      timeline: [{ startAt: 30 }],
+      cues: ['가슴 앞에 손을 X자로 모으고 일어났다 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
+      video: '/videos/p10/stand-2.mp4',
+      poster: '/videos/p10/posters/stand-2.jpg',
+    },
+  },
+  {
+    name: '제자리 걷기 4세트',
+    durationSec: 43,
+    cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
+    detail: {
+      area: '전신',
+      focus: '다리 · 전신',
+      posture: '앉아서',
+      dose: '30초',
+      perSet: '30초',
+      coach: '',
+      setup: '의자에 앉아 허리를 곧게 폅니다',
+      guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
+      timeline: [{ startAt: 13 }],
+      cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
+      video: '/videos/p10/walk-3.mp4',
+      poster: '/videos/p10/posters/walk-3.jpg',
+    },
+  },
+  {
+    name: '앉았다 일어나기 3세트',
+    durationSec: 107,
+    cue: '무릎을 짚고 일어났다가 천천히 앉아요',
+    detail: {
+      area: '하체',
+      focus: '허벅지 · 엉덩이',
+      posture: '의자에서',
+      dose: '10회',
+      perSet: '10회',
+      coach: '',
+      setup: '발바닥 전체가 바닥에 닿게 앉습니다',
+      guides: [{ head: '이렇게 하세요', tip: '무릎을 짚고 일어났다가 천천히 앉아요' }],
+      timeline: [{ startAt: 22 }],
+      cues: ['무릎을 짚고 일어났다가 천천히 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
+      video: '/videos/p10/stand-3.mp4',
+      poster: '/videos/p10/posters/stand-3.jpg',
+    },
+  },
+  {
+    name: '제자리 걷기 5세트',
+    durationSec: 51,
+    cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
+    detail: {
+      area: '전신',
+      focus: '다리 · 전신',
+      posture: '앉아서',
+      dose: '30초',
+      perSet: '30초',
+      coach: '',
+      setup: '의자에 앉아 허리를 곧게 폅니다',
+      guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
+      timeline: [{ startAt: 8 }],
+      cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
+      video: '/videos/p10/walk-4.mp4',
+      poster: '/videos/p10/posters/walk-4.jpg',
+    },
+  },
+]
+
 const safetyGuide = [
   { title: '시작 전 확인', detail: '혈압·안색·수면 상태를 확인하고 평소와 다르면 참여를 보류합니다' },
   { title: '의자 준비', detail: '의자가 밀리지 않게 벽에 붙이고, 어르신이 의자 앞쪽에 앉도록 안내합니다' },
@@ -658,6 +803,34 @@ export const programs: Program[] = [
       { category: '신체적', text: '어깨·가슴·등이 굳지 않게 유지하고 굽은 자세 완화' },
       { category: '정서·인지', text: '좌우를 번갈아 세는 동작으로 주의 집중 유지' },
       { category: '정서·인지', text: '여럿이 구령을 맞추는 집단 운동으로 사회적 교류' },
+    ],
+    safetyGuide,
+  },
+  {
+    id: 'p10',
+    name: '운동 프로그램 10분',
+    minutes: 10,
+    pilot: true,
+    tagline: '걷기와 일어나기를 번갈아 하는 짧은 운동',
+    description:
+      '의자 하나로 10분 안에 끝나는 운동입니다. 앉아서 하는 제자리 걷기 30초 5세트와 앉았다 일어나기 10회 3세트를 번갈아 합니다. 먼저 써 보는 Pilot 판이라 구성이 바뀔 수 있습니다. 영상 길이는 9분 53초입니다.',
+    stages: [
+      {
+        id: 'p10-1',
+        order: 1,
+        title: '걷기와 일어나기',
+        subtitle: '번갈아 하기',
+        goal: '제자리 걷기로 몸을 데우고 앉았다 일어나기로 다리 힘을 기릅니다',
+        tone: 'amber',
+        moves: p10Moves,
+        cues: ['허리를 곧게 펴 주세요', '숨을 참지 마세요', '힘들면 무릎을 짚고 일어나도 괜찮아요'],
+        caution: '앉았다 일어나기는 의자를 벽에 붙이고 요양보호사가 옆에서 보조합니다. 일어서기 어려운 어르신은 제자리 걷기만 참여합니다',
+      },
+    ],
+    effects: [
+      { category: '신체적', text: '허벅지·엉덩이 근력을 길러 일어서기와 걷기를 돕는 것이 목표' },
+      { category: '건강', text: '세트 사이에 쉬는 시간을 둔 구성으로 숨이 차지 않게 진행' },
+      { category: '정서·인지', text: '10분으로 짧아 부담 없이 참여' },
     ],
     safetyGuide,
   },

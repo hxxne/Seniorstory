@@ -79,8 +79,8 @@ export default function SeekBar({ stage, elapsed, playing, disabled = false, onS
           <div className={cx('h-full rounded-full', tone, drag === null && 'transition-[width] duration-500 ease-linear')} style={{ width: `${pct}%` }} />
         </div>
         {/* 동작이 바뀌는 지점 */}
-        {stage.moves.slice(1).map((mv, i) => (
-          <span key={mv.name} aria-hidden className="absolute top-1/2 h-2 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-white" style={{ left: `${(moveStartSec(stage, i + 1) / total) * 100}%` }} />
+        {stage.moves.slice(1).map((_mv, i) => (
+          <span key={i} aria-hidden className="absolute top-1/2 h-2 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-white" style={{ left: `${(moveStartSec(stage, i + 1) / total) * 100}%` }} />
         ))}
         <span
           aria-hidden

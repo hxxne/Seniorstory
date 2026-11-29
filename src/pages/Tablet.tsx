@@ -70,7 +70,10 @@ export default function Tablet() {
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               {readyPrograms.map((p) => (
                 <button key={p.id} type="button" onClick={() => startProgram(p.id, true)} className="press group rounded-2xl border border-d-line2 p-6 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-d-a">
-                  <p className="text-[13px] font-medium text-d-a">{p.tagline}</p>
+                  <p className="flex items-center gap-2 text-[13px] font-medium text-d-a">
+                    {p.tagline}
+                    {p.pilot ? <span className="rounded-full border border-d-line2 px-2 py-0.5 text-[11px] font-semibold text-d-2">Pilot</span> : null}
+                  </p>
                   <h2 className="mt-1.5 text-[24px] font-semibold tracking-[-0.02em]">{p.name}</h2>
                   <div className="mt-5 flex gap-1">
                     {p.stages.map((s, i) => (

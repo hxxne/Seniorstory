@@ -184,7 +184,10 @@ export default function StartGuide() {
                 <li key={p.id}>
                   <button type="button" onClick={() => choose(p.id)} className="press group flex w-full items-center gap-4 rounded-xl border border-d-line2 p-4 text-left hover:border-d-a">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] font-semibold tracking-[-0.015em]">{p.name}</span>
+                      <span className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
+                        {p.name}
+                        {p.pilot ? <span className="rounded-full border border-d-line2 px-2 py-0.5 text-[11px] font-semibold tracking-normal text-d-2">Pilot</span> : null}
+                      </span>
                       <span className="tnum mt-0.5 block text-[13px] text-d-2">
                         {p.stages.map((s) => `${s.title} ${Math.round(stageDuration(s) / 60)}분`).join(' · ')}
                       </span>

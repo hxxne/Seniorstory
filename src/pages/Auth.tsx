@@ -27,7 +27,7 @@ interface Draft {
   email: string
   password: string
   confirm: string
-  program: 'p30' | 'p50'
+  program: 'p10' | 'p30' | 'p50'
   slot: string
   agree: boolean
 }
@@ -346,7 +346,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                                         aria-pressed={on}
                                         aria-label={p.ready === false ? `${p.name}, 준비 중` : p.name}
                                         disabled={p.ready === false}
-                                        onClick={() => patch({ program: p.id as 'p30' | 'p50' })}
+                                        onClick={() => patch({ program: p.id as 'p10' | 'p30' | 'p50' })}
                                         className={`press rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:opacity-60 ${on ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white hover:border-ink/25'}`}
                                       >
                                         <span className="flex items-center justify-between">

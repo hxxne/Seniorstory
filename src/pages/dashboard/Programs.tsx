@@ -8,7 +8,7 @@ import { openTablet, openTv } from '../../lib/launch'
 import { startProgram, useStore } from '../../lib/store'
 import { fmtClock } from '../../lib/useStageClock'
 
-const tabs = [...readyPrograms.map((p) => [p.id, p.name] as const), ...pendingPrograms.map((p) => [p.id, p.name, '준비 중'] as const)]
+const tabs = [...readyPrograms.map((p) => (p.pilot ? ([p.id, p.name, 'Pilot'] as const) : ([p.id, p.name] as const))), ...pendingPrograms.map((p) => [p.id, p.name, '준비 중'] as const)]
 // 단계가 뒤로 갈수록 한 단계씩 짙어지는 파랑: 색이 아니라 순서를 보여 줍니다
 const steps = ['#C9D8FB', '#93B0F5', '#2F5FE3']
 const covers: Record<string, { src: string; pos: string }> = {
@@ -76,7 +76,10 @@ export default function Programs() {
       <section className="grid gap-x-12 gap-y-8 border-t border-d-line pt-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-d-a">{program.tagline}</p>
-          <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.025em]">{program.name}</h2>
+          <h2 className="mt-2 flex flex-wrap items-center gap-3 text-[28px] font-semibold leading-tight tracking-[-0.025em]">
+            {program.name}
+            {program.pilot ? <Label>Pilot</Label> : null}
+          </h2>
           <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.7] text-d-2">{program.description}</p>
 
           <dl className="mt-6 max-w-md">
@@ -132,7 +135,7 @@ export default function Programs() {
               <p className="mt-1 min-h-[2.6em] text-[13px] leading-snug text-d-2">{s.goal}</p>
               <ul className="mt-4 border-t border-d-line">
                 {s.moves.map((mv) => (
-                  <li key={mv.name} className="flex min-h-9 items-center justify-between gap-2 border-b border-d-line py-1.5 text-[13.5px]">
+                  <li key={`${mv.name}-${mv.detail?.video ?? ''}`} className="flex min-h-9 items-center justify-between gap-2 border-b border-d-line py-1.5 text-[13.5px]">
                     <span className="min-w-0">
                       <span className="block truncate">{mv.name}</span>
                       {mv.detail ? <span className="tnum block truncate text-[12px] text-d-3">{mv.detail.dose}</span> : null}
@@ -158,7 +161,7 @@ export default function Programs() {
             const d = mv.detail
             if (!d) return null
             return (
-              <li key={mv.name} className="grid gap-x-8 gap-y-4 border-b border-d-line py-5 sm:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_232px_minmax(0,1fr)]">
+              <li key={`${mv.name}-${mv.detail?.video ?? ''}`} className="grid gap-x-8 gap-y-4 border-b border-d-line py-5 sm:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_232px_minmax(0,1fr)]">
                 <img src={asset(d.poster)} alt={`${mv.name} 영상의 한 장면`} loading="lazy" className="aspect-video w-full rounded-lg bg-d-side object-cover" />
                 <div className="min-w-0">
                   <p className="text-[12px] text-d-3">
