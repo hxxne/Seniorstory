@@ -19,6 +19,8 @@ export interface MoveDetail {
   cues: string[]
   /** public 폴더 기준 영상과 대표 장면 경로 */
   video: string
+  /** 그 영상 파일 안에서 이 동작이 시작하는 위치(초). 여러 동작이 한 파일을 나눠 쓸 때 적습니다 */
+  videoStart?: number
   poster: string
 }
 
@@ -557,7 +559,7 @@ export function phaseAt(move: Move, secIntoMove: number) {
 const p10Moves: Move[] = [
   {
     name: '제자리 걷기 1·2세트',
-    durationSec: 103,
+    durationSec: 103.5,
     cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
     detail: {
       area: '전신',
@@ -570,13 +572,13 @@ const p10Moves: Move[] = [
       guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }, { head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
       timeline: [{ startAt: 27 }, { restAt: 57, startAt: 71 }],
       cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
-      video: '/videos/p10/walk-1.mp4',
+      video: '/videos/p10/part-1.mp4',
       poster: '/videos/p10/posters/walk-1.jpg',
     },
   },
   {
     name: '앉았다 일어나기 1세트',
-    durationSec: 138,
+    durationSec: 139.25,
     cue: '무릎을 짚고 일어났다가 천천히 앉아요',
     detail: {
       area: '하체',
@@ -589,13 +591,14 @@ const p10Moves: Move[] = [
       guides: [{ head: '이렇게 하세요', tip: '무릎을 짚고 일어났다가 천천히 앉아요' }],
       timeline: [{ startAt: 60 }],
       cues: ['무릎을 짚고 일어났다가 천천히 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
-      video: '/videos/p10/stand-1.mp4',
+      video: '/videos/p10/part-2.mp4',
+      videoStart: 0,
       poster: '/videos/p10/posters/stand-1.jpg',
     },
   },
   {
     name: '제자리 걷기 3세트',
-    durationSec: 42,
+    durationSec: 38,
     cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
     detail: {
       area: '전신',
@@ -606,15 +609,16 @@ const p10Moves: Move[] = [
       coach: '',
       setup: '의자에 앉아 허리를 곧게 폅니다',
       guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
-      timeline: [{ restAt: 2, startAt: 8 }],
+      timeline: [{ restAt: 0, startAt: 6 }],
       cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
-      video: '/videos/p10/walk-2.mp4',
+      video: '/videos/p10/part-2.mp4',
+      videoStart: 139.25,
       poster: '/videos/p10/posters/walk-2.jpg',
     },
   },
   {
     name: '앉았다 일어나기 2세트',
-    durationSec: 94,
+    durationSec: 99.25,
     cue: '가슴 앞에 손을 X자로 모으고 일어났다 앉아요',
     detail: {
       area: '하체',
@@ -625,15 +629,16 @@ const p10Moves: Move[] = [
       coach: '',
       setup: '발바닥 전체가 바닥에 닿게 앉습니다',
       guides: [{ head: '이렇게 하세요', tip: '가슴 앞에 손을 X자로 모으고 일어났다 앉아요' }],
-      timeline: [{ startAt: 25 }],
+      timeline: [{ startAt: 27 }],
       cues: ['가슴 앞에 손을 X자로 모으고 일어났다 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
-      video: '/videos/p10/stand-2.mp4',
+      video: '/videos/p10/part-2.mp4',
+      videoStart: 177.25,
       poster: '/videos/p10/posters/stand-2.jpg',
     },
   },
   {
     name: '제자리 걷기 4세트',
-    durationSec: 52,
+    durationSec: 43.75,
     cue: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요',
     detail: {
       area: '전신',
@@ -644,15 +649,16 @@ const p10Moves: Move[] = [
       coach: '',
       setup: '의자에 앉아 허리를 곧게 폅니다',
       guides: [{ head: '이렇게 하세요', tip: '허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요' }],
-      timeline: [{ startAt: 14 }],
+      timeline: [{ startAt: 12 }],
       cues: ['허리를 곧게 펴고 무릎을 번갈아 들며 팔도 함께 흔들어요', '숨을 참지 말고 편하게 쉬세요'],
-      video: '/videos/p10/walk-3.mp4',
+      video: '/videos/p10/part-2.mp4',
+      videoStart: 276.5,
       poster: '/videos/p10/posters/walk-3.jpg',
     },
   },
   {
     name: '앉았다 일어나기 3세트',
-    durationSec: 90,
+    durationSec: 97.08,
     cue: '무릎을 짚고 일어났다가 천천히 앉아요',
     detail: {
       area: '하체',
@@ -663,9 +669,10 @@ const p10Moves: Move[] = [
       coach: '',
       setup: '발바닥 전체가 바닥에 닿게 앉습니다',
       guides: [{ head: '이렇게 하세요', tip: '무릎을 짚고 일어났다가 천천히 앉아요' }],
-      timeline: [{ startAt: 16 }],
+      timeline: [{ startAt: 22 }],
       cues: ['무릎을 짚고 일어났다가 천천히 앉아요', '발바닥 전체가 바닥에 닿게 해 주세요', '무릎이나 허리가 아프면 바로 멈추고 쉬세요'],
-      video: '/videos/p10/stand-3.mp4',
+      video: '/videos/p10/part-2.mp4',
+      videoStart: 320.25,
       poster: '/videos/p10/posters/stand-3.jpg',
     },
   },
@@ -684,7 +691,7 @@ const p10Moves: Move[] = [
       guides: [{ head: '이렇게 하세요', tip: '양손을 등 뒤에서 깍지 끼고 가슴을 활짝 열어요' }],
       timeline: [{ startAt: 8 }],
       cues: ['양손을 등 뒤에서 깍지 끼고 가슴을 활짝 열어요', '어려우면 손을 허리에 대도 괜찮아요'],
-      video: '/videos/p10/chest.mp4',
+      video: '/videos/p10/part-3.mp4',
       poster: '/videos/p10/posters/chest.jpg',
     },
   },

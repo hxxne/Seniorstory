@@ -212,7 +212,18 @@ export default function TV() {
             {/* 다음 동작의 영상도 미리 올려 두어, 넘어갈 때 기다리지 않게 합니다 */}
             {current
               ? [current.move, nextMove].map((mv, i) =>
-                  mv?.detail ? <MoveVideo key={mv.detail.video} src={asset(mv.detail.video)} poster={asset(mv.detail.poster)} at={i === 0 ? elapsed - current.startSec : 0} playing={session.status === 'playing'} muted={muted} active={i === 0} /> : null,
+                  // 다음 동작이 같은 영상 파일을 이어 쓰면 영상을 바꾸지 않고 그대로 틀어 둡니다 (끊김 없이 넘어갑니다)
+                  mv?.detail && (i === 0 || mv.detail.video !== current.move.detail?.video) ? (
+                    <MoveVideo
+                      key={mv.detail.video}
+                      src={asset(mv.detail.video)}
+                      poster={asset(mv.detail.poster)}
+                      at={(mv.detail.videoStart ?? 0) + (i === 0 ? elapsed - current.startSec : 0)}
+                      playing={session.status === 'playing'}
+                      muted={muted}
+                      active={i === 0}
+                    />
+                  ) : null,
                 )
               : null}
             <div className={`absolute inset-0 place-items-center ${detail ? 'hidden' : 'grid'}`}>
