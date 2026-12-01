@@ -544,8 +544,8 @@ export function phaseAt(move: Move, secIntoMove: number) {
     resting,
     /** 쉬는 시간이면 다음 세트까지 남은 초 */
     restLeft: resting ? Math.ceil(t.startAt - secIntoMove) : 0,
-    guide: d.guides[idx],
-    cue: resting ? restCue : d.guides[idx].tip,
+    guide: d.guides[idx] ?? d.guides[d.guides.length - 1],
+    cue: resting ? restCue : (d.guides[idx] ?? d.guides[d.guides.length - 1]).tip,
   }
 }
 

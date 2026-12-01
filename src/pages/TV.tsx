@@ -7,6 +7,7 @@ import { phaseAt, stageDuration } from '../data/programs'
 import { nextExercise } from '../data/schedule'
 import { asset } from '../lib/asset'
 import { setRoom, useStore } from '../lib/store'
+import { updateIfStale } from '../lib/update'
 import { createRoom, inAccountRoom, useSync } from '../lib/sync'
 import { spaced } from '../components/TvLink'
 import { fmtClock, useStageClock } from '../lib/useStageClock'
@@ -55,6 +56,12 @@ function MoveVideo({ src, poster, at, playing, muted, active }: { src: string; p
       muted
       playsInline
       preload="auto"
+      // 영상을 못 불러왔으면: 사이트가 새로 올라와 파일이 바뀐 것일 수 있으니 새 판을 확인하고, 아니면 잠시 뒤 다시 불러옵니다
+      onError={(e) => {
+        const v = e.currentTarget
+        void updateIfStale(true)
+        window.setTimeout(() => v.isConnected && v.error && v.load(), 4000)
+      }}
       onLoadedMetadata={(e) => {
         if (!active) return
         if (at > 1) e.currentTarget.currentTime = at
