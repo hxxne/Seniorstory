@@ -16,6 +16,8 @@ export interface Institution {
   phone?: string
   defaultProgram?: 'p10' | 'p30' | 'p50'
   slot?: string
+  /** 이 계정의 기기들이 모이는 방. 서버가 본인에게만 알려 주는 값입니다 */
+  roomKey?: string
 }
 
 /** 첫 세션까지의 시작 체크리스트 */
@@ -209,8 +211,14 @@ export const setInstitution = (inst: Institution | null) =>
 export const registerInstitution = (inst: Institution) =>
   set((s) => ({ ...s, institution: inst, lastInstitution: inst, onboarding: freshOnboarding() }))
 
+const withoutKey = (inst: Institution | null): Institution | null => {
+  if (!inst) return null
+  const { roomKey: _key, ...rest } = inst
+  return rest
+}
+
 /** 로그아웃하면 그 계정의 방(a-로 시작)에서도 나옵니다 */
-export const logout = () => set((s) => ({ ...s, institution: null, lastInstitution: s.institution ?? s.lastInstitution, setup: false, room: s.room?.startsWith('a-') ? null : s.room }))
+export const logout = () => set((s) => ({ ...s, institution: null, lastInstitution: withoutKey(s.institution) ?? s.lastInstitution, setup: false, room: s.room?.startsWith('a-') ? null : s.room }))
 
 /** 로그인 직후의 시작 창 */
 export const openSetup = () => set((s) => (s.setup ? s : { ...s, setup: true }))

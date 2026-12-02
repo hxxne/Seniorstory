@@ -83,21 +83,14 @@ let wasLost = false
 let queue: Promise<unknown> = Promise.resolve()
 
 /**
- * 계정의 방 이름. 이메일에서 늘 같은 값이 나오므로, 같은 계정으로 로그인한 기기는 어디서나 같은 방에 모입니다.
+ * 계정의 방 이름. 맞힐 수 없는 무작위 값이고, 본인만 읽을 수 있는 계정 정보(users/{계정 번호}/profile)에 들어 있습니다.
+ * 로그인할 때 받아 오므로, 같은 계정으로 로그인한 기기는 어디서나 같은 방에 모입니다.
+ * (예전에는 이메일에서 계산했는데, 이메일을 아는 사람이면 누구나 방을 찾을 수 있어 바꿨습니다.)
  * TV가 만드는 여섯 자리 코드와 겹치지 않게 a-로 시작합니다.
  */
-export const ACCOUNT_ROOM = /^a-[0-9a-f]{24}$/
-const accountKeys = new Map<string, string | null>()
+export const ACCOUNT_ROOM = /^a-[0-9a-f]{32}$/
 
-async function accountRoom(email: string): Promise<string | null> {
-  try {
-    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`medimove:room:${email.trim().toLowerCase()}`))
-    return `a-${[...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')}`
-  } catch {
-    // 보안 연결이 아닌 곳에서는 계산할 수 없습니다. 그때는 예전처럼 코드로만 묶습니다
-    return null
-  }
-}
+export const newRoomKey = () => `a-${[...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')}`
 
 const url = (code: string, path: string) => `${SYNC_URL}/rooms/${code}${path ? `/${path}` : ''}.json`
 
@@ -347,25 +340,19 @@ if (syncReady && typeof window !== 'undefined') {
   // 연결 코드가 바뀌면(이 창에서든 같은 브라우저의 다른 창에서든) 다시 연결
   const follow = () => {
     // 로그인한 기기는 늘 그 계정의 방에 있습니다. 같은 계정으로 들어온 기기끼리 코드 없이 이어집니다
-    const email = getState().institution?.email
-    if (email) {
-      const key = accountKeys.get(email)
-      if (key === undefined) {
-        accountKeys.set(email, null)
-        void accountRoom(email).then((k) => {
-          accountKeys.set(email, k)
-          follow()
-        })
-      } else if (key && getState().room !== key) {
-        setRoom(key)
-        return
-      }
+    const key = getState().institution?.roomKey
+    if (key && ACCOUNT_ROOM.test(key) && getState().room !== key) {
+      setRoom(key)
+      return
     }
     const want = getState().room
     if (want === room) return
     if (want) connect(want)
     else disconnect()
   }
+  // 예전 방식(이메일에서 계산한 이름)의 방에 남아 있던 기기는 거기서 나옵니다
+  const kept = getState().room
+  if (kept && kept.startsWith('a-') && !ACCOUNT_ROOM.test(kept)) setRoom(null)
   subscribe(follow)
   follow()
 

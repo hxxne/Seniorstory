@@ -1,5 +1,5 @@
 import { getState, logout, openSetup, registerInstitution, resetAll, setInstitution, type Institution } from './store'
-import { ACCOUNT_ROOM, SYNC_URL } from './sync'
+import { ACCOUNT_ROOM, newRoomKey, SYNC_URL } from './sync'
 
 /**
  * 기관 계정.
@@ -115,6 +115,8 @@ function remember(keep: boolean) {
 // 기억하지 않기로 한 로그인인데 브라우저를 닫았다 다시 연 경우: 로그아웃합니다
 if (typeof window !== 'undefined') {
   try {
+    // 방 이름을 서버에서 받기 전(예전 판)에 로그인해 둔 기기는 한 번 다시 로그인해야 같은 계정의 기기와 이어집니다
+    if (serverAccounts && getState().institution && !ACCOUNT_ROOM.test(getState().institution?.roomKey ?? '')) logout()
     if (localStorage.getItem(SESSION_ONLY) && !alive()) {
       localStorage.removeItem(SESSION_ONLY)
       if (getState().institution) logout()
@@ -192,6 +194,17 @@ function clean(inst: Institution): Institution {
   return out as unknown as Institution
 }
 
+/** 예전 방식(이메일에서 계산한 이름)으로 서버에 남아 있던 방을 지웁니다 */
+async function dropLegacyRoom(email: string) {
+  try {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`medimove:room:${email}`))
+    const old = `a-${[...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')}`
+    await fetch(`${SYNC_URL}/rooms/${old}.json`, { method: 'DELETE' })
+  } catch {
+    /* 남아 있어도 더는 쓰이지 않습니다 */
+  }
+}
+
 /* ---------- 등록 · 로그인 ---------- */
 
 export type SignUpResult = 'ok' | 'email-taken' | 'bad-email' | 'weak-password' | 'unsupported' | 'too-many' | 'not-enabled' | 'network'
@@ -206,9 +219,10 @@ export async function signUp(institution: Institution, password: string): Promis
   const email = normalizeEmail(institution.email)
   if (emailProblem(email)) return 'bad-email'
   if (passwordProblem(password)) return 'weak-password'
-  const info = clean({ ...institution, email })
+  const base = clean({ ...institution, email })
 
   if (serverAccounts) {
+    const info = { ...base, roomKey: newRoomKey() }
     try {
       const s = signed(await identity('signUp', { email, password, returnSecureToken: true }))
       try {
@@ -228,6 +242,7 @@ export async function signUp(institution: Institution, password: string): Promis
     }
   }
 
+  const info = base
   if (!supported()) return 'unsupported'
   if (find(email)) return 'email-taken'
   const salt = b64(crypto.getRandomValues(new Uint8Array(16)))
@@ -249,7 +264,14 @@ export async function signIn(email: string, password: string, keep: boolean): Pr
       const mail = normalizeEmail(email)
       const s = signed(await identity('signInWithPassword', { email: mail, password, returnSecureToken: true }))
       // 기관 정보가 비어 있으면(등록 도중 끊긴 계정) 이메일만으로 들어가게 합니다
-      const info = (await profile('GET', s)) ?? { name: '기관', manager: mail.split('@')[0], email: mail }
+      let info = (await profile('GET', s)) ?? { name: '기관', manager: mail.split('@')[0], email: mail }
+      if (!ACCOUNT_ROOM.test(info.roomKey ?? '')) {
+        // 방 이름이 아직 없는 계정: 새로 정해 올립니다. 두 기기가 동시에 정했을 수 있으니 서버에 남은 값을 다시 읽어 씁니다
+        await profile('PUT', s, clean({ ...info, email: mail, roomKey: newRoomKey() }))
+        info = (await profile('GET', s)) ?? info
+        if (!ACCOUNT_ROOM.test(info.roomKey ?? '')) throw new AuthFailure('network')
+        void dropLegacyRoom(mail)
+      }
       remember(keep)
       setInstitution({ ...info, email: mail })
       openSetup()
